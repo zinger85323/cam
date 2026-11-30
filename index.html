@@ -299,7 +299,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div class="row" id="isoRow" hidden><span style="min-width:3em">ISO</span><button class="ibtn" id="isoAuto" aria-pressed="true">自動</button><input id="isoIn" type="range"><output id="isoOut">100</output></div>
     <div class="row" id="dbgRow"><span style="min-width:3em">畫面</span><output id="dbgOut">–</output></div>
     <div class="row" id="rotRow"><span style="min-width:3em">橫拍</span><button class="ibtn" id="rotBtn" aria-pressed="false">轉向 自動</button><span style="color:var(--muted);font-size:12px">橫拍照片歪了就換一種</span></div>
-    <div class="row" id="verRow"><span style="min-width:3em">版本</span><output style="font-variant-numeric:tabular-nums">v2026.11.30-45</output></div>
+    <div class="row" id="verRow"><span style="min-width:3em">版本</span><output style="font-variant-numeric:tabular-nums">v2026.11.30-46</output></div>
   </div>
 </div>
 <div class="hint" id="hint">拖曳虛線移位置，雙指縮放大小，點一下對焦。</div>
@@ -1115,7 +1115,7 @@ document.body.classList.toggle('lscape',land);
    screen was turned. 橫拍 in 設定 overrides it: 自動 (turn), 反向 (turn the other way), 不轉 (leave the frame as it is). */
 const ROTM=['auto','flip','off'],ROTL={auto:'自動',flip:'反向',off:'不轉'};
 let rotMode='auto';try{const m=localStorage.getItem('rotMode');if(ROTM.includes(m))rotMode=m;}catch(e){}
-function rotL(){return land&&v.videoWidth>0&&rotMode!=='off';}
+function rotL(w=v.videoWidth,h=v.videoHeight){return land&&w>0&&h>w&&rotMode!=='off';}   // only a source that is still portrait while the phone is sideways needs turning (iOS video frames arrive upright, native stills do not)
 $('rotBtn').textContent='轉向 '+ROTL[rotMode];$('rotBtn').setAttribute('aria-pressed',rotMode!=='auto');
 function rotCCW(){return (scrAngle()===90)!==(rotMode==='flip');}
 // screen turn in degrees (0, 90, 180, 270); 90 = phone turned counter-clockwise (top to the left)
@@ -1124,7 +1124,7 @@ function scrAngle(){const o=screen.orientation,a=o&&typeof o.angle==='number'?o.
 // Sideways phone (portrait frames while the screen is landscape): the frames are sensor-oriented, so turn them
 // against the way the phone was turned, which puts the scene's top back at the top.
 function drawView(g,W,H,sx,sy,sw,sh,src=v,vw=src.videoWidth||src.width,vh=src.videoHeight||src.height){
-  if(!rotL()){g.drawImage(src,sx,sy,sw,sh,0,0,W,H);return;}
+  if(!rotL(vw,vh)){g.drawImage(src,sx,sy,sw,sh,0,0,W,H);return;}
   const s=W/sw;
   if(rotCCW())g.setTransform(0,-s,s,0,-s*sx,s*(vw-sy));else g.setTransform(0,s,-s,0,s*(vh-sx),-s*sy);
   g.drawImage(src,0,0,vw,vh);g.setTransform(1,0,0,1,0,0);
@@ -1440,7 +1440,7 @@ $('palLive').onclick=()=>{if(!stream||!v.videoWidth)return;const [sx,sy,sw,sh]=c
 const pc=$('pc'),pg=pc.getContext('2d',{willReadFrequently:true}),PW=[360,480,640];
 let pi=1,pms=12,frame=0;
 function loop(){
-  const lut=stream&&v.videoWidth?(currentLUT()||(starK||glowK||land?idLUT():null)):null;     // stars or glow alone also need the processed preview; landscape always draws through the canvas so the viewfinder and the photo share one orientation path
+  const lut=stream&&v.videoWidth?(currentLUT()||(starK||glowK?idLUT():null)):null;     // stars or glow alone also need the processed preview; landscape always draws through the canvas so the viewfinder and the photo share one orientation path
   if(pc.hidden!==!lut)pc.hidden=!lut;
   if(lut){
     const rot=rotL(),[sx,sy,sw,sh]=rot?crop(v.videoHeight,v.videoWidth):crop(v.videoWidth,v.videoHeight),W=PW[pi],H=Math.round(W*sh/sw);
@@ -1506,7 +1506,7 @@ async function grabPhoto(){
   try{
     const blob=await imgCap.takePhoto(photoSet||undefined);const bmp=await createImageBitmap(blob);
     if(curZoom&&stream){stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:curZoom}]}).catch(()=>{});}
-    if(rotL()){   // sideways phone: the still is sensor-oriented, so turn it the same way as the viewfinder
+    if(rotL(bmp.width,bmp.height)){   // sideways phone: the still is sensor-oriented, so turn it the same way as the viewfinder
       const [rx,ry,rw,rh]=crop(bmp.height,bmp.width),k=Math.min(1,MAXEDGE/Math.max(rw,rh)),c=document.createElement('canvas');
       c.width=Math.round(rw*k);c.height=Math.round(rh*k);
       drawView(c.getContext('2d'),c.width,c.height,rx,ry,rw,rh,bmp);return c;
@@ -1517,7 +1517,7 @@ async function grabPhoto(){
 function finish(c){
   shots++;updHud();
   camSeed=(Math.random()*1e9)|0;   // the next shot gets a different light leak
-  $('rDbg').textContent=`v2026.11.30-45・照片 ${c.width}×${c.height}・相機 ${diag()}`;
+  $('rDbg').textContent=`v2026.11.30-46・照片 ${c.width}×${c.height}・相機 ${diag()}`;
   c.toBlob(b=>{lastBlob=b;if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(b);
     $('thumb').src=lastURL;$('thumb').hidden=false;$('thumbPh').hidden=true;openReview();},'image/jpeg',.97);
 }
