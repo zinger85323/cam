@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0E0B10">
+<meta name="theme-color" content="#0F0F12">
 <title>照著框拍</title>
 <style>
 /* Camera UI: one dark look on purpose (a viewfinder). 3:4 viewport with overlay, category tabs, template strip, shutter row */
 :root{
-  --bg:#0E0B10; --panel:#1B1620; --ink:#F4EEF6; --muted:#A397AC; --accent:#E9C98A; --rec:#FF6688;
+  --bg:#0F0F12; --panel:#1A1B21; --panel2:#131418; --ink:#EADFC6; --muted:#9B937F; --accent:#D4B06A; --rec:#FF6688;
+  --brass1:#EAD293; --brass2:#A27C3A; --line:rgba(212,176,106,.24);
+  --metal:linear-gradient(172deg,#fff1bd 0%,#ecd085 14%,#c19a4a 30%,#7a5a22 47%,#5b4015 52%,#b88f42 64%,#f4dc92 80%,#d3ab58 92%,#a47d38 100%);
+  --gloss:inset 0 1px 0 rgba(255,251,225,.85),inset 0 -1px 0 rgba(70,42,6,.65),0 1px 2px rgba(0,0,0,.65);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
   --f:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
 }
@@ -57,8 +61,9 @@ body.lscape #strip{position:fixed;left:0;right:112px;bottom:0;z-index:3;margin:0
 body.lscape.cp #fbar,body.lscape.cp #tbar,body.lscape.cp #fixRow,body.lscape.cp #matchRow,body.lscape.cp #palRow{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:112px;z-index:3;max-height:40%;overflow-y:auto;background:rgba(0,0,0,.72);border-radius:12px;padding:8px}
 body.lscape.cp #tbar{top:calc(56px + env(safe-area-inset-top,0px))}
 body.lscape.cp #fbar{top:calc(106px + env(safe-area-inset-top,0px));max-height:34%}
-body.lscape.cp #fixRow,body.lscape.cp #matchRow{bottom:104px}
-body.lscape.cp #palRow{bottom:136px}
+body.lscape.cp #fixRow{bottom:8px}
+body.lscape.cp #matchRow{bottom:92px}
+body.lscape.cp #palRow{bottom:124px}
 body.lscape.palon #fixRow{display:none!important}   /* landscape is tight: the palette row takes the white-balance row's place */
 /* 填滿: the viewfinder takes the space the phone leaves; the photo is cropped to that same shape */
 body.fill:not(.lscape) .vf{aspect-ratio:auto;flex:1 1 auto;min-height:0;max-height:none}
@@ -94,7 +99,7 @@ body:not(.cp) #fbar,body:not(.cp) #tbar,body:not(.cp) #fixRow,body:not(.cp) #mat
 .lens{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;background:rgba(0,0,0,.35);padding:5px;border-radius:99px}
 .lens button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 13px var(--f)}
 .lens button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
-.lens button.suggest:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(233,201,138,.6)}
+.lens button.suggest:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(212,176,106,.6)}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 .focus{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:1.5px solid var(--accent);border-radius:6px;pointer-events:none}
 .focus.go{animation:fz .35s ease-out}
@@ -110,14 +115,14 @@ body:not(.cp) #fbar,body:not(.cp) #tbar,body:not(.cp) #fixRow,body:not(.cp) #mat
 .strip{display:flex;gap:10px;overflow-x:auto;padding:8px max(14px,env(safe-area-inset-left,0px)) 6px;scrollbar-width:none;min-height:122px}
 .strip::-webkit-scrollbar{display:none}
 .tpl{flex:0 0 auto;width:66px;border:0;padding:0;background:none;color:var(--ink);font:inherit;font-size:11px;display:flex;flex-direction:column;gap:5px;align-items:center;line-height:1.25;text-align:center}
-.tpl canvas{width:66px;height:88px;border-radius:10px;background:#2A2330;display:block}
+.tpl canvas{width:66px;height:88px;border-radius:10px;background:#22232A;display:block}
 .tpl[aria-pressed="true"] canvas{outline:2px solid var(--accent);outline-offset:1px}
 .refbox{display:flex;flex-direction:column;gap:8px;padding:4px 14px 0;width:100%;max-width:560px;margin:0 auto;font-size:13px}
 .refbox .row{display:flex;gap:10px;align-items:center}
 .file{position:relative;overflow:hidden;display:inline-block}
 .file input{position:absolute;inset:0;opacity:0}
 .refbox input[type=range]{flex:1;accent-color:var(--accent)}
-.shoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 22px 12px;margin-top:auto}
+.shoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:2px 22px 6px;margin-top:auto}
 .shoot .l{justify-self:start}.shoot .r{justify-self:end}
 .shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px}
 .shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}
@@ -161,6 +166,103 @@ body.lscape .rb{width:44px;height:44px}
 #review .row button{flex:1;padding:14px;border-radius:12px;border:0;font:700 16px var(--f);background:var(--panel);color:var(--ink)}
 #review .row button.save{background:var(--accent);color:#1a1408}
 #review p{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+
+/* ===== 復古 × 現代: charcoal leather, beige type, brass hardware (palette from the tokens above) ===== */
+body{background:var(--bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85 0 0 0 0 .75 0 0 0 0 .55 0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ibtn,.fbar button:not(.th),.rb,.tabs button,.mi i,.pill,.camset .ibtn,.refbox .ibtn{border:1px solid var(--line)}
+.ibtn,.fbar button:not(.th),.rb{background:linear-gradient(180deg,#22232a,#16171c);box-shadow:inset 0 1px 0 rgba(255,236,190,.08),0 1px 2px rgba(0,0,0,.55);letter-spacing:.03em}
+.ibtn,.fbar button:not(.th){border-radius:8px}
+.rb{border-radius:14px}
+.ibtn[aria-pressed="true"],.fbar button[aria-pressed="true"]:not(.th),.rb[aria-pressed="true"],.mi[aria-pressed="true"] i,.tabs button[aria-pressed="true"]{background:var(--metal);color:#1b1507;border-color:rgba(255,236,170,.5);box-shadow:var(--gloss);text-shadow:0 1px 0 rgba(255,244,200,.55)}
+.tabs{gap:4px;border-bottom:1px solid var(--line);margin:6px 14px 0;padding:0 0 6px;justify-content:center}
+.tabs button{border-radius:6px;font-weight:600;letter-spacing:.14em;color:var(--muted)}
+.hint{display:flex;align-items:center;gap:10px;font:500 11px var(--f);letter-spacing:.12em;color:var(--muted)}
+.hint::before,.hint::after{content:"";flex:1;height:1px;background:var(--line)}
+.vf{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vf::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 9px 9px,#fff6cf 0 .7px,#e2c277 1.4px,#7a5a22 2.6px,transparent 3.4px) top left/100% 100% no-repeat,radial-gradient(circle at calc(100% - 9px) 9px,#fff6cf 0 .7px,#e2c277 1.4px,#7a5a22 2.6px,transparent 3.4px),radial-gradient(circle at 9px calc(100% - 9px),#fff6cf 0 .7px,#e2c277 1.4px,#7a5a22 2.6px,transparent 3.4px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#fff6cf 0 .7px,#e2c277 1.4px,#7a5a22 2.6px,transparent 3.4px);background-repeat:no-repeat}
+body.lscape .vf::after{display:none}
+.banner span,.pill{background:rgba(12,12,15,.62);border:1px solid var(--line);border-radius:8px;font-family:var(--f);letter-spacing:.08em}
+.pill{border-radius:12px}
+.pb[aria-pressed="true"],.pb b{color:var(--brass1)}
+.pb b,.lens button,.count,.camset output,#matchOut{font-family:var(--mono)}
+.lens{background:rgba(12,12,15,.62);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.lens button{border-radius:8px;background:none;font-weight:600;color:var(--ink)}
+.lens button[aria-pressed="true"]{background:var(--metal);color:#1b1507;box-shadow:none}
+.camset{background:rgba(12,12,15,.88);border-top:1px solid var(--line)}
+.menu{background:linear-gradient(180deg,#1d1e24,#121317);border:1px solid var(--line);border-radius:18px;box-shadow:0 -10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,190,.08)}
+.mi{font-weight:500;letter-spacing:.08em;font-size:12px}
+.mi i{background:radial-gradient(circle at 35% 30%,#2a2b33,#101115);box-shadow:inset 0 1px 0 rgba(255,236,190,.1),0 2px 4px rgba(0,0,0,.6)}
+.fbar button.th .tw{border-radius:5px;border:1px solid var(--line);outline-offset:1px}
+.fbar button.th[aria-pressed="true"] .tw{outline-color:var(--brass1)}
+.fbar button.th{font:500 10.5px var(--f);letter-spacing:.04em}
+.fbar button.th[aria-pressed="true"]{color:var(--brass1)}
+.fbar .cdiv{background:var(--line);flex-basis:1px}
+.tpl canvas{border-radius:5px;border:1px solid var(--line)}
+.tpl[aria-pressed="true"] canvas{outline-color:var(--brass1)}
+.thumb{border:2px solid transparent;border-radius:8px;background:var(--metal) border-box;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+body.lscape .fbar .tw{width:48px;height:60px}
+#stripBtn{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#22232a,#16171c);box-shadow:inset 0 1px 0 rgba(255,236,190,.08);letter-spacing:.06em}
+body:not(.lscape) #stripBtn{width:calc(100% - 28px);margin:6px auto 0}
+/* shutter: a brass knob seen from above, like a machined control: knurled rim, brushed (spun) top, and a 0-10 scale engraved on the plate around it */
+.shutter{position:relative;width:100px;height:100px;border:0;padding:0;border-radius:50%;background:none;box-shadow:none;color:rgba(234,223,198,.78)}
+.shutter .scale{position:absolute;inset:0;width:100%;height:100%;font:600 5.6px var(--mono);pointer-events:none}
+.shutter .scale text{fill:currentColor;stroke:none}
+.shutter span{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;overflow:hidden;
+  background:repeating-conic-gradient(from 0deg,#f1d98f 0 1.1deg,#7a5a20 1.1deg 2.2deg);
+  box-shadow:0 0 0 1.5px #0b0b0d,0 5px 10px rgba(0,0,0,.7),0 0 0 3px rgba(0,0,0,.25);transition:transform .1s}
+.shutter span::before{content:"";position:absolute;inset:6px;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.07) 0 .5px,rgba(0,0,0,.07) .5px 1px),conic-gradient(from 25deg,#b8913f,#e6cb84 7%,#c19b49 14%,#f0dc9f 22%,#b48c3b 31%,#dcc07a 40%,#a98234 48%,#b8913f 50%,#e6cb84 57%,#c19b49 64%,#f0dc9f 72%,#b48c3b 81%,#dcc07a 90%,#b8913f);
+  box-shadow:inset 0 0 0 1px rgba(255,244,200,.55),inset 0 1px 3px rgba(255,255,255,.4),0 0 0 1px rgba(60,38,8,.9)}
+.shutter span::after{content:"";position:absolute;left:50%;top:1px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:#2a1c06}
+.shutter:active span{transform:scale(.95);filter:brightness(1.1)}
+body.lscape .shutter{width:96px;height:96px}
+/* sliders read like an exposure meter: a ruler of tick marks with a brass knob */
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;accent-color:var(--accent)}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:2px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,repeating-linear-gradient(90deg,rgba(234,223,198,.45) 0 1px,transparent 1px 10%) center/100% 8px no-repeat}
+input[type=range]::-moz-range-track{height:14px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,repeating-linear-gradient(90deg,rgba(234,223,198,.45) 0 1px,transparent 1px 10%) center/100% 8px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-2px;border-radius:50%;border:0;background:radial-gradient(ellipse at 32% 24%,#fffbe4 0,#f4dc92 18%,#c9a24f 50%,#6b4c1a 100%);box-shadow:0 0 0 1px #0b0b0d,0 2px 4px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:0;background:radial-gradient(circle at 36% 30%,#fbf1cf,#d5b06a 50%,#8f6c2c)}
+
+/* camera data strips around the viewfinder (like the reference): a status bar on top, an exposure scale on the right, a meter bar at the bottom */
+.sbar,.bbar{position:absolute;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:rgba(10,10,12,.84);color:var(--ink);font:500 12px var(--mono);letter-spacing:.08em;pointer-events:none;white-space:nowrap}
+.sbar{top:0;height:30px;border-bottom:1px solid var(--line)}
+.bbar{bottom:0;height:32px;border-top:1px solid var(--line)}
+.sbar b{font-weight:600;color:var(--brass1)}
+.sbar em{font-style:normal;font-size:10px;padding:1px 5px;border:1px solid var(--muted);border-radius:3px;color:var(--muted)}
+.sbar i{font-style:normal}
+.sbar u{text-decoration:none;display:inline-flex;min-width:0}
+.sbar u svg{width:24px;height:12px}
+.bbar>span{min-width:3.6em}
+.bbar>span:last-child{text-align:right;overflow:hidden;text-overflow:ellipsis;max-width:6em}
+.meter{flex:1;display:flex;justify-content:space-between;align-items:center;max-width:230px;position:relative;font-size:11px;color:var(--muted);padding-bottom:6px}
+.meter::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:8px;margin-left:-1px;background:var(--brass1);border-radius:1px}
+.meter::before{content:"";position:absolute;left:4%;right:4%;bottom:3px;height:3px;background:repeating-linear-gradient(90deg,rgba(234,223,198,.45) 0 1px,transparent 1px 8.33%)}
+.meter .z,.evs .z{color:var(--brass1);font-size:14px}
+.evs{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:14px;padding:10px 10px 10px 14px;background:rgba(10,10,12,.78);border-radius:8px 0 0 8px;font:500 13px var(--mono);color:var(--ink);pointer-events:none}
+.evs span{position:relative;text-align:right}
+.evs .z::before{content:"";position:absolute;left:-14px;top:50%;width:9px;height:2px;margin-top:-1px;background:var(--brass1)}
+.evs s{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--brass1);margin-left:4px;vertical-align:middle}
+.banner{top:40px}
+.pill{top:38px}
+.lens{bottom:42px}
+body.lscape .sbar,body.lscape .bbar{right:112px}
+body.lscape .sbar{padding-left:122px}
+body.lscape .evs{right:112px}
+body.lscape .pill{top:38px}
+/* the round controls are machined dials: knurled dark ring, brass inner ring */
+.rb{width:54px;height:54px;border-radius:50%;border:0;position:relative;background:repeating-conic-gradient(from 0deg,#42434b 0 2.2deg,#17181c 2.2deg 4.4deg);box-shadow:0 0 0 1px #0a0a0c,0 3px 6px rgba(0,0,0,.65)}
+.rb::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid #b8913f;background:radial-gradient(circle at 35% 28%,#2a2b31,#0d0e11 72%);box-shadow:inset 0 1px 2px rgba(255,255,255,.08)}
+.rb svg{position:relative;z-index:1;width:22px;height:22px}
+.rb[aria-pressed="true"]{background:repeating-conic-gradient(from 0deg,#42434b 0 2.2deg,#17181c 2.2deg 4.4deg);color:#1b1507;box-shadow:0 0 0 1px #0a0a0c,0 3px 6px rgba(0,0,0,.65)}
+.rb[aria-pressed="true"]::before{background:var(--metal);border-color:#f0dc9f}
+body.lscape .rb{width:48px;height:48px}
+body.lscape .rb::before{inset:5px}
+body.lscape .ctl{z-index:5}
+body.lscape .shoot{background:linear-gradient(180deg,#1c1d22,#111216);border-left:1px solid var(--line);box-shadow:-8px 0 18px rgba(0,0,0,.5)}
+#review .row button{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#22232a,#16171c)}
+#review .row button.save{background:var(--metal);color:#1b1507;border-color:transparent}
+#review img{border-radius:6px;border:1px solid var(--line)}
+.msg button{background:var(--metal);border-radius:8px}
 [hidden]{display:none!important}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
@@ -178,6 +280,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <button class="pb" id="pTimer" aria-label="定時" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><b id="pTimerN"></b></button>
     <button class="pb" id="menuBtn" aria-label="選單" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="9" r="1.9"/><circle cx="12" cy="9" r="1.9"/><circle cx="18" cy="9" r="1.9"/><circle cx="6" cy="15" r="1.9"/><circle cx="12" cy="15" r="1.9"/><circle cx="18" cy="15" r="1.9"/></svg></button>
   </div>
+  <div class="sbar" id="sbar"><b id="sLens">1x</b><span id="sCnt">0000</span><em>JPG</em><i id="sRatio">[FULL]</i><u id="sBat"></u></div>
+  <div class="evs" aria-hidden="true"><span>+2</span><span>+1<s></s></span><span class="z">0</span><span>&minus;1</span><span>&minus;2</span></div>
+  <div class="bbar" id="bbar"><span id="bWb">AWB</span><div class="meter" aria-hidden="true"><span>&minus;3</span><span>&minus;2</span><span>&minus;1</span><span class="z">0</span><span>+1</span><span>+2</span><span>+3</span></div><span id="bLook">STD</span></div>
   <div class="lens" id="lens"></div>
   <div class="focus" id="focus" hidden></div>
   <div class="count" id="count" hidden></div>
@@ -194,7 +299,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div class="row" id="isoRow" hidden><span style="min-width:3em">ISO</span><button class="ibtn" id="isoAuto" aria-pressed="true">自動</button><input id="isoIn" type="range"><output id="isoOut">100</output></div>
     <div class="row" id="dbgRow"><span style="min-width:3em">畫面</span><output id="dbgOut">–</output></div>
     <div class="row" id="rotRow"><span style="min-width:3em">橫拍</span><button class="ibtn" id="rotBtn" aria-pressed="false">轉向 自動</button><span style="color:var(--muted);font-size:12px">橫拍照片歪了就換一種</span></div>
-    <div class="row" id="verRow"><span style="min-width:3em">版本</span><output style="font-variant-numeric:tabular-nums">v2026.11.28-39</output></div>
+    <div class="row" id="verRow"><span style="min-width:3em">版本</span><output style="font-variant-numeric:tabular-nums">v2026.11.29-44</output></div>
   </div>
 </div>
 <div class="hint" id="hint">拖曳虛線移位置，雙指縮放大小，點一下對焦。</div>
@@ -239,7 +344,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="shoot">
   <img class="thumb l" id="thumb" alt="" hidden>
   <span class="l" id="thumbPh"></span>
-  <button class="shutter" id="shutter" aria-label="拍照"><span></span></button>
+  <button class="shutter" id="shutter" aria-label="拍照"><svg class="scale" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" text-anchor="middle" dominant-baseline="central"><line x1="24.90" y1="75.10" x2="21.72" y2="78.28" stroke-width="1.3"/><text x="18.04" y="82.36">0</text><line x1="18.03" y1="69.59" x2="15.89" y2="70.90" stroke-width=".8"/><line x1="16.24" y1="60.97" x2="11.96" y2="62.36" stroke-width="1.3"/><text x="7.01" y="64.37">1</text><line x1="12.62" y1="52.94" x2="10.12" y2="53.14" stroke-width=".8"/><line x1="14.94" y1="44.45" x2="10.49" y2="43.74" stroke-width="1.3"/><text x="5.36" y="43.33">2</text><line x1="15.35" y1="35.65" x2="13.04" y2="34.69" stroke-width=".8"/><line x1="21.28" y1="29.13" x2="17.64" y2="26.49" stroke-width="1.3"/><text x="13.43" y="23.83">3</text><line x1="25.65" y1="21.48" x2="24.02" y2="19.58" stroke-width=".8"/><line x1="33.88" y1="18.37" x2="31.84" y2="14.36" stroke-width="1.3"/><text x="29.48" y="10.13">4</text><line x1="41.25" y1="13.54" x2="40.66" y2="11.11" stroke-width=".8"/><line x1="50.00" y1="14.50" x2="50.00" y2="10.00" stroke-width="1.3"/><text x="50.00" y="5.20">5</text><line x1="58.75" y1="13.54" x2="59.34" y2="11.11" stroke-width=".8"/><line x1="66.12" y1="18.37" x2="68.16" y2="14.36" stroke-width="1.3"/><text x="70.52" y="10.13">6</text><line x1="74.35" y1="21.48" x2="75.98" y2="19.58" stroke-width=".8"/><line x1="78.72" y1="29.13" x2="82.36" y2="26.49" stroke-width="1.3"/><text x="86.57" y="23.83">7</text><line x1="84.65" y1="35.65" x2="86.96" y2="34.69" stroke-width=".8"/><line x1="85.06" y1="44.45" x2="89.51" y2="43.74" stroke-width="1.3"/><text x="94.64" y="43.33">8</text><line x1="87.38" y1="52.94" x2="89.88" y2="53.14" stroke-width=".8"/><line x1="83.76" y1="60.97" x2="88.04" y2="62.36" stroke-width="1.3"/><text x="92.99" y="64.37">9</text><line x1="81.97" y1="69.59" x2="84.11" y2="70.90" stroke-width=".8"/><line x1="75.10" y1="75.10" x2="78.28" y2="78.28" stroke-width="1.3"/><text x="81.96" y="82.36">10</text><circle cx="32.52" cy="84.30" r="1.5" stroke="none" fill="currentColor"/></svg><span></span></button>
   <div class="r" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
     <button class="rb sq" id="colorBtn" aria-label="調色與相機" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="4.5"/><circle cx="8" cy="15" r="4.5"/><circle cx="16" cy="15" r="4.5"/></svg></button>
     <label class="ibtn file" id="hqWrap" hidden>內建相機<input id="hqIn" type="file" accept="image/*" capture="environment"></label>
@@ -575,7 +680,7 @@ async function setLens(k,fromTpl){
       await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:curZoom}]});}
     else if(k!=='1'){curLens=prev;if(fromTpl)hint(`這支手機的瀏覽器不能切 ${k==='0.5'?'.5':k}x，用前後走動調整大小。`);}
   }catch(e){curLens=prev;}
-  lensButtons();
+  lensButtons();updHud();
 }
 let hintT=null;function hint(s){$('hint').textContent=s;clearTimeout(hintT);hintT=setTimeout(()=>{hintT=null;$('hint').textContent=$('hint').dataset.rec||'拖曳虛線移位置，雙指縮放大小。';},4000);}
 
@@ -620,7 +725,7 @@ async function reopen(){if(!stream)return;const z=curLens;
       await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:curZoom}]});}}catch(e){}}
 addEventListener('resize',orient);
 $('fillBtn').onclick=()=>{rIdx=(rIdx+1)%RATIOS.length;
-  $('fillBtn').setAttribute('aria-pressed',rIdx>0);$('fillLbl').textContent='比例 '+RATIOS[rIdx][0];pc.width=0;sizeCanvas();draw();};
+  $('fillBtn').setAttribute('aria-pressed',rIdx>0);$('fillLbl').textContent='比例 '+RATIOS[rIdx][0];updHud();pc.width=0;sizeCanvas();draw();};
 /* ---------- camera settings: flash, self-timer, exposure, white balance, ISO ----------
    Each control is only shown when the phone's camera reports it (most support flash and exposure; iPhone Safari
    supports very little of this, so there the rows stay hidden). */
@@ -1038,6 +1143,21 @@ function lookLUT(key){
   if(!l){if(lutCache.size>10)lutCache.clear();l=bake(makeLook(FIL[key],Math.round(lookK*20)/20),true);lutCache.set(id,l);}
   return l;
 }
+let shots=0;   // photos taken since the page opened, shown in the status bar
+function updHud(){   // fills the status bar and meter bar with what is really set
+  try{
+    const c=camActive(),n=c?c.n:fil==='none'?'STD':fil==='match'?'追色':fil==='pal'?'色票':(FIL[fil]||{}).n||'';
+    $('sLens').textContent=(curLens==='0.5'?'.5':curLens)+'x';
+    $('sCnt').textContent=String(shots).padStart(4,'0');
+    $('sRatio').textContent='['+(rIdx?RATIOS[rIdx][0]:'FULL')+']';
+    $('bWb').textContent=awbK?'WB '+Math.round(awbK*100):'AWB';
+    $('bLook').textContent=n;
+  }catch(e){}
+}
+if(navigator.getBattery)navigator.getBattery().then(b=>{
+  const f=()=>{const w=Math.max(1,Math.round(b.level*17));
+    $('sBat').innerHTML=`<svg viewBox="0 0 24 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="20" height="11" rx="2"/><path d="M22 4v4" stroke-width="2"/><rect x="2" y="2" width="${w}" height="8" rx="1" fill="${b.charging?'#8fd694':'currentColor'}" stroke="none"/></svg>`;};
+  f();b.onlevelchange=f;b.onchargingchange=f;}).catch(()=>{});
 function rebuildPal(){palLUT=pal?bake(makePal(pal,palK),true):null;}
 function rebuildMatch(){matchLUT=refStats&&liveStats?bake(makeMatch(liveStats,refStats,matchK)):null;}
 let idL=null;function idLUT(){return idL||(idL=bake(makeLook({},0),true));}
@@ -1062,7 +1182,7 @@ const CAMS=[
 ];
 let camId=null,camSeed=(Math.random()*1e9)|0,ratioWas=null;
 const SQ=RATIOS.findIndex(r=>r[0]==='1:1');
-function setRatio(i){rIdx=i;$('fillBtn').setAttribute('aria-pressed',rIdx>0);$('fillLbl').textContent='比例 '+RATIOS[rIdx][0];pc.width=0;sizeCanvas();draw();}
+function setRatio(i){rIdx=i;$('fillBtn').setAttribute('aria-pressed',rIdx>0);$('fillLbl').textContent='比例 '+RATIOS[rIdx][0];updHud();pc.width=0;sizeCanvas();draw();}
 function camActive(){const c=CAMS.find(x=>x.id===camId);return c&&fil===c.look?c:null;}   // a camera stays on only while its look is the current one
 function syncCam(){
   if(camId&&!camActive()){camId=null;if(ratioWas!==null){const r=ratioWas;ratioWas=null;setRatio(r);}}
@@ -1240,7 +1360,7 @@ function buildFbar(){
   });
   $('matchRow').hidden=fil==='none';showRes();
   const kv=Math.round((fil==='match'?matchK:fil==='pal'?palK:lookK)*100);$('matchK').value=kv;$('matchOut').textContent=kv;
-  $('palRow').hidden=fil!=='pal'||!pal;document.body.classList.toggle('palon',fil==='pal'&&!!pal);drawPal();fitVF();   // rows came or went: give the viewfinder what is left
+  $('palRow').hidden=fil!=='pal'||!pal;document.body.classList.toggle('palon',fil==='pal'&&!!pal);drawPal();fitVF();updHud();   // rows came or went: give the viewfinder what is left
 }
 /* look cards: the live frame with each look applied, filled in one at a time so the panel stays responsive */
 const TW=64,TH=80;const thCv=document.createElement('canvas');thCv.width=TW;thCv.height=TH;
@@ -1268,7 +1388,7 @@ $('matchK').oninput=e=>{
   else if(fil==='pal'){palK=k;cancelAnimationFrame(kT);kT=requestAnimationFrame(rebuildPal);}else lookK=k;
 };
 
-$('awbK').oninput=e=>{awbK=e.target.value/100;$('awbOut').textContent=e.target.value;};
+$('awbK').oninput=e=>{awbK=e.target.value/100;$('awbOut').textContent=e.target.value;updHud();};
 $('sdK').oninput=e=>{sdK=e.target.value/100;$('sdOut').textContent=e.target.value;};
 /* measure the scene about once a second (in Oklab): feeds the recommendation and 追色 */
 function analyse(){
@@ -1395,8 +1515,9 @@ async function grabPhoto(){
   }catch(e){imgCap=null;showRes();return null;}
 }
 function finish(c){
+  shots++;updHud();
   camSeed=(Math.random()*1e9)|0;   // the next shot gets a different light leak
-  $('rDbg').textContent=`v2026.11.28-39・照片 ${c.width}×${c.height}・相機 ${diag()}`;
+  $('rDbg').textContent=`v2026.11.29-44・照片 ${c.width}×${c.height}・相機 ${diag()}`;
   c.toBlob(b=>{lastBlob=b;if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(b);
     $('thumb').src=lastURL;$('thumb').hidden=false;$('thumbPh').hidden=true;openReview();},'image/jpeg',.97);
 }
