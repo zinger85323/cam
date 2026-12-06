@@ -70,6 +70,7 @@ body.fill:not(.lscape) .vf{aspect-ratio:auto;flex:1 1 auto;min-height:0;max-heig
 /* color panel: hidden until 調色 is tapped */
 /* 調色 and 構圖 are two separate panels: only one is on screen at a time */
 body.cp:not(.lscape) #tabs,body.cp:not(.lscape) #stripBtn,body.cp:not(.lscape) #strip,body.cp:not(.lscape) #refbox{display:none!important}
+body.adjon:not(.lscape) #fbar,body.adjon:not(.lscape) #tbar,body.adjon:not(.lscape) #matchRow,body.adjon:not(.lscape) #palRow{display:none!important}   /* adjusting by hand: give the viewfinder the room */
 body:not(.cp) #fbar,body:not(.cp) #tbar,body:not(.cp) #fixRow,body:not(.cp) #matchRow,body:not(.cp) #palRow{display:none!important}
 .fbar,.refbox{flex-shrink:0}
 .pal{display:flex;width:100%;height:38px;border-radius:10px;overflow:hidden}
@@ -238,7 +239,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bor
 .meter::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:8px;margin-left:-1px;background:var(--brass1);border-radius:1px}
 .meter::before{content:"";position:absolute;left:4%;right:4%;bottom:3px;height:3px;background:repeating-linear-gradient(90deg,rgba(234,223,198,.45) 0 1px,transparent 1px 8.33%)}
 .meter .z,.evs .z{color:var(--brass1);font-size:14px}
-.evs{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:14px;padding:10px 10px 10px 14px;background:rgba(10,10,12,.78);border-radius:8px 0 0 8px;font:500 13px var(--mono);color:var(--ink);pointer-events:none}
+.evs{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:14px;padding:10px 10px 10px 14px;background:rgba(10,10,12,.78);border-radius:8px 0 0 8px;font:500 13px var(--mono);color:var(--ink);touch-action:none;cursor:ns-resize}
+.evs .evm{position:absolute;left:3px;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:var(--brass1);box-shadow:0 0 6px var(--brass1);pointer-events:none}
+.evs .evv{position:absolute;left:-46px;width:40px;text-align:right;margin-top:-9px;font-size:12px;color:var(--brass1);pointer-events:none}
 .evs span{position:relative;text-align:right}
 .evs .z::before{content:"";position:absolute;left:-14px;top:50%;width:9px;height:2px;margin-top:-1px;background:var(--brass1)}
 .evs s{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--brass1);margin-left:4px;vertical-align:middle}
@@ -281,7 +284,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <button class="pb" id="menuBtn" aria-label="選單" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="9" r="1.9"/><circle cx="12" cy="9" r="1.9"/><circle cx="18" cy="9" r="1.9"/><circle cx="6" cy="15" r="1.9"/><circle cx="12" cy="15" r="1.9"/><circle cx="18" cy="15" r="1.9"/></svg></button>
   </div>
   <div class="sbar" id="sbar"><b id="sLens">1x</b><span id="sCnt">0000</span><em>JPG</em><i id="sRatio">[FULL]</i><u id="sBat"></u></div>
-  <div class="evs" aria-hidden="true"><span>+2</span><span>+1<s></s></span><span class="z">0</span><span>&minus;1</span><span>&minus;2</span></div>
+  <div class="evs" id="evs" role="slider" aria-label="曝光" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="0"><span>+2</span><span>+1</span><span class="z">0</span><span>&minus;1</span><span>&minus;2</span><i class="evm" id="evm"></i><b class="evv" id="evv" hidden></b></div>
   <div class="bbar" id="bbar"><span id="bWb">AWB</span><div class="meter" aria-hidden="true"><span>&minus;3</span><span>&minus;2</span><span>&minus;1</span><span class="z">0</span><span>+1</span><span>+2</span><span>+3</span></div><span id="bLook">STD</span></div>
   <div class="lens" id="lens"></div>
   <div class="focus" id="focus" hidden></div>
@@ -299,7 +302,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div class="row" id="isoRow" hidden><span style="min-width:3em">ISO</span><button class="ibtn" id="isoAuto" aria-pressed="true">自動</button><input id="isoIn" type="range"><output id="isoOut">100</output></div>
     <div class="row" id="dbgRow"><span style="min-width:3em">畫面</span><output id="dbgOut">–</output></div>
     <div class="row" id="rotRow"><span style="min-width:3em">橫拍</span><button class="ibtn" id="rotBtn" aria-pressed="false">轉向 自動</button><span style="color:var(--muted);font-size:12px">橫拍照片歪了就換一種</span></div>
-    <div class="row" id="verRow"><span style="min-width:3em">版本</span><output style="font-variant-numeric:tabular-nums">v2026.11.30-46</output></div>
+    <div class="row" id="verRow"><span style="min-width:3em">版本</span><output style="font-variant-numeric:tabular-nums">v2026.12.06-48</output></div>
   </div>
 </div>
 <div class="hint" id="hint">拖曳虛線移位置，雙指縮放大小，點一下對焦。</div>
@@ -336,6 +339,16 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="refbox" id="fixRow">
   <div class="row"><span style="min-width:4.2em">白平衡</span><input id="awbK" type="range" min="0" max="100" step="5" value="0"><output id="awbOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
   <div class="row"><span style="min-width:4.2em">亮暗修復</span><input id="sdK" type="range" min="0" max="100" step="5" value="0"><output id="sdOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+  <div class="row"><button class="ibtn" id="adjBtn" aria-expanded="false">細部調整 ▸</button><button class="ibtn" id="adjReset" hidden>全部歸零</button></div>
+  <div id="adjBox" hidden>
+    <div class="row"><span style="min-width:4.2em">色溫</span><input id="tmK" type="range" min="-100" max="100" step="5" value="0"><output id="tmKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+    <div class="row"><span style="min-width:4.2em">對比</span><input id="conK" type="range" min="-100" max="100" step="5" value="0"><output id="conKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+    <div class="row"><span style="min-width:4.2em">飽和度</span><input id="satK" type="range" min="-100" max="100" step="5" value="0"><output id="satKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+    <div class="row"><span style="min-width:4.2em">褪色</span><input id="fadK" type="range" min="0" max="100" step="5" value="0"><output id="fadKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+    <div class="row"><span style="min-width:4.2em">顆粒</span><input id="grnK" type="range" min="0" max="100" step="5" value="0"><output id="grnKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+    <div class="row"><span style="min-width:4.2em">暗角</span><input id="vigK" type="range" min="0" max="100" step="5" value="0"><output id="vigKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+    <div class="row"><span style="min-width:4.2em">銳利度</span><input id="shpK" type="range" min="0" max="100" step="5" value="0"><output id="shpKOut" style="color:var(--muted);min-width:3ch;font-variant-numeric:tabular-nums">0</output></div>
+  </div>
 </div>
 <div class="ctl" id="ctl">
   <button class="rb" id="flashQ" aria-label="閃光燈" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></button>
@@ -585,7 +598,7 @@ function center(){const p=[...pts.values()];return p.reduce((a,q)=>({x:a.x+q.x/p
 function spread(){const p=[...pts.values()];return p.length>1?Math.hypot(p[0].x-p[1].x,(p[0].y-p[1].y)*4/3):0;}
 function snap(){start={c:center(),d:spread(),G:{...G}};}
 let tap=null;
-vf.addEventListener('pointerdown',e=>{if(e.target.closest('.lens,.msg,.camset,.pill'))return;vf.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));snap();
+vf.addEventListener('pointerdown',e=>{if(e.target.closest('.lens,.msg,.camset,.pill,.evs'))return;vf.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));snap();
   tap=pts.size===1?{p:rel(e),t:Date.now()}:null;});
 vf.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,rel(e));
   const c=center();let k=start.G.k;if(pts.size>1&&start.d>0)k=Math.max(.3,Math.min(3,start.G.k*spread()/start.d));
@@ -1038,6 +1051,14 @@ function recommend(s,cat){
 
 /* ---------- apply a LUT to RGBA pixels (a full image or one horizontal strip of it) ---------- */
 const LI=new Uint16Array(256),LF=new Float32Array(256);for(let i=0;i<256;i++){const x=i*(N-1)/255;let k=x|0;if(k>N-2)k=N-2;LI[i]=k;LF[i]=x-k;}
+/* 銳利度: one pass of a 4-neighbour unsharp mask on the pixels d (rows y0…) — a = 0…1 */
+function sharpenData(d,w,h,a){
+  const o=d.slice(),k=a*1.1,row=w*4;
+  for(let y=1;y<h-1;y++)for(let x=1,i=y*row+4;x<w-1;x++,i+=4)
+    for(let c=0;c<3;c++){const j=i+c,v=o[j]*(1+4*k)-k*(o[j-4]+o[j+4]+o[j-row]+o[j+row]);d[j]=v<0?0:v>255?255:v;}
+}
+let AJ=null;   // 色溫/對比/飽和度/褪色 per-pixel settings, null = untouched
+let EVT=null;   // 曝光: 256-entry table in linear light with a soft highlight shoulder; null = untouched
 function applyLUT(d,w,h,y0,W,H,lut,fx,seed,pre){
   const gr=(fx.grain||0)*255,vig=fx.vig||0,blk=Math.max(1,Math.round(W/900)),dR=N2*3,dG=N*3;
   // shift: red and blue are taken from slightly different columns (colour fringing, like cheap lenses and tape)
@@ -1056,6 +1077,14 @@ function applyLUT(d,w,h,y0,W,H,lut,fx,seed,pre){
         if(pmap){const M=pmap[my+((x*mw/W)|0)],Lp=(.2126*r+.7152*g+.0722*b)/255,
           k=1+psh*(1-M)*(1-M)*(1-Lp)-phi*M*M*Lp;                // dark pixels in a dark surrounding lift; bright in a bright one settle
           r*=k;g*=k;b*=k;}
+        r=r<0?0:r>255?255:(r+.5)|0;g=g<0?0:g>255?255:(g+.5)|0;b=b<0?0:b>255?255:(b+.5)|0;
+      }
+      if(EVT){r=EVT[r|0];g=EVT[g|0];b=EVT[b|0];}
+      if(AJ){
+        r*=AJ.rg;g*=AJ.gg;b*=AJ.bg;
+        if(AJ.sat!==1){const l=.2126*r+.7152*g+.0722*b;r=l+(r-l)*AJ.sat;g=l+(g-l)*AJ.sat;b=l+(b-l)*AJ.sat;}
+        if(AJ.con!==1){r=(r-128)*AJ.con+128;g=(g-128)*AJ.con+128;b=(b-128)*AJ.con+128;}
+        if(AJ.f1!==1){r=AJ.f0+r*AJ.f1;g=AJ.f0+g*AJ.f1;b=AJ.f0+b*AJ.f1;}
         r=r<0?0:r>255?255:(r+.5)|0;g=g<0?0:g>255?255:(g+.5)|0;b=b<0?0:b>255?255:(b+.5)|0;
       }
       const fr=LF[r],fg=LF[g],fb=LF[b],c0=(LI[r]*N2+LI[g]*N+LI[b])*3,c3=c0+dR+dG+3;
@@ -1134,7 +1163,7 @@ function diag(){const a=screen.orientation&&typeof screen.orientation.angle==='n
 function crop(vw,vh){const want=wantR;let sw=vw,sh=vh;if(vw/vh>want)sw=vh*want;else sh=vw/want;return[(vw-sw)/2,(vh-sh)/2,sw,sh];}
 
 /* ---------- current look ---------- */
-let fil='none',autoFil=false,recFil=null,lookK=1,matchK=.8,awbK=0,sdK=0;
+let fil='none',autoFil=false,recFil=null,lookK=1,matchK=.8,awbK=0,sdK=0,evK=0,tmK=0,conK=0,satK=0,fadK=0,grnK=0,vigK=0,shpK=0;   // evK = exposure in stops, -2…+2
 let refStats=null,refThumb=null,liveStats=null,matchLUT=null;
 let pal=null,palK=.7,palLUT=null;   // 色票配色: up to five colours (Oklab + hex) and how hard the picture is pulled toward them
 const lutCache=new Map();
@@ -1143,6 +1172,31 @@ function lookLUT(key){
   if(!l){if(lutCache.size>10)lutCache.clear();l=bake(makeLook(FIL[key],Math.round(lookK*20)/20),true);lutCache.set(id,l);}
   return l;
 }
+function setAdj(){
+  const t=tmK,on=tmK||conK||satK||fadK;   // 色溫: warm pushes red up and blue down, green stays put
+  AJ=on?{rg:1+.14*t,gg:1,bg:1-.14*t,sat:1+satK*.8,con:1+conK*.6,f0:fadK*34,f1:1-fadK*.14}:null;
+}
+function setEV(v){
+  evK=Math.max(-2,Math.min(2,Math.round(v*3)/3));if(Math.abs(evK)<.01)evK=0;
+  if(evK){const g=Math.pow(2,evK),t=new Uint8ClampedArray(256);
+    for(let i=0;i<256;i++){let x=Math.pow(i/255,2.2)*g;if(x>.8)x=.8+.2*(1-Math.exp(-(x-.8)/.2));t[i]=Math.round(Math.pow(Math.min(1,x),1/2.2)*255);}
+    EVT=t;}else EVT=null;
+  placeEV();
+}
+function placeEV(){
+  try{const el=$('evs'),sp=el.querySelectorAll('span'),a=sp[0],z=sp[sp.length-1],m=$('evm'),t=a.offsetTop+a.offsetHeight/2,b=z.offsetTop+z.offsetHeight/2;
+    const y=t+(b-t)*(2-evK)/4;m.style.top=y+'px';
+    const o=$('evv');o.hidden=!evK;o.style.top=y+'px';o.textContent=(evK>0?'+':'−')+Math.abs(evK).toFixed(1);
+    el.setAttribute('aria-valuenow',evK.toFixed(1));}catch(e){}
+}
+(function(){const el=$('evs');let on=false;
+  const pos=e=>{const sp=el.querySelectorAll('span'),R=el.getBoundingClientRect(),a=sp[0].getBoundingClientRect(),z=sp[sp.length-1].getBoundingClientRect(),
+    t=a.top+a.height/2,b=z.top+z.height/2;setEV(2-4*(e.clientY-t)/(b-t));};
+  el.addEventListener('pointerdown',e=>{on=true;el.setPointerCapture(e.pointerId);pos(e);e.stopPropagation();});
+  el.addEventListener('pointermove',e=>{if(on)pos(e);});
+  const up=()=>{on=false;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('dblclick',()=>setEV(0));
+  setTimeout(placeEV,0);addEventListener('resize',placeEV);})();
 let shots=0;   // photos taken since the page opened, shown in the status bar
 function updHud(){   // fills the status bar and meter bar with what is really set
   try{
@@ -1161,8 +1215,9 @@ if(navigator.getBattery)navigator.getBattery().then(b=>{
 function rebuildPal(){palLUT=pal?bake(makePal(pal,palK),true):null;}
 function rebuildMatch(){matchLUT=refStats&&liveStats?bake(makeMatch(liveStats,refStats,matchK)):null;}
 let idL=null;function idLUT(){return idL||(idL=bake(makeLook({},0),true));}
-function currentLUT(){if(fil==='none')return awbK||sdK?idLUT():null;return fil==='match'?matchLUT:fil==='pal'?palLUT:lookLUT(fil);}
-function currentFX(){const p=fil==='match'||fil==='pal'||fil==='none'?{}:FIL[fil],cam=camActive();return{grain:(p.grain||0)*lookK,vig:(p.vig||0)*lookK,shift:cam&&cam.shift||0};}
+function adjOn(){return !!(evK||AJ||shpK||grnK||vigK);}
+function currentLUT(){if(fil==='none')return awbK||sdK||adjOn()?idLUT():null;return fil==='match'?matchLUT:fil==='pal'?palLUT:lookLUT(fil);}
+function currentFX(){const p=fil==='match'||fil==='pal'||fil==='none'?{}:FIL[fil],cam=camActive();return{grain:Math.min(.5,(p.grain||0)*lookK+grnK*.3),vig:Math.min(.9,(p.vig||0)*lookK+vigK*.7),shift:cam&&cam.shift||0};}
 const sc=document.createElement('canvas');sc.width=96;sc.height=96;const sg=sc.getContext('2d',{willReadFrequently:true});
 function statsOf(src,sx,sy,sw,sh){sg.drawImage(src,sx,sy,sw,sh,0,0,96,96);return labStats(sg.getImageData(0,0,96,96).data);}
 
@@ -1390,6 +1445,12 @@ $('matchK').oninput=e=>{
 
 $('awbK').oninput=e=>{awbK=e.target.value/100;$('awbOut').textContent=e.target.value;updHud();};
 $('sdK').oninput=e=>{sdK=e.target.value/100;$('sdOut').textContent=e.target.value;};
+(function(){const map={tmK:v=>tmK=v,conK:v=>conK=v,satK:v=>satK=v,fadK:v=>fadK=v,grnK:v=>grnK=v,vigK:v=>vigK=v,shpK:v=>shpK=v};
+  Object.keys(map).forEach(id=>{$(id).oninput=e=>{map[id](e.target.value/100);$(id+'Out').textContent=e.target.value;setAdj();showReset();};});
+  function showReset(){$('adjReset').hidden=!(tmK||conK||satK||fadK||grnK||vigK||shpK);}
+  $('adjBtn').onclick=()=>{const o=$('adjBox').hidden;$('adjBox').hidden=!o;$('adjBtn').setAttribute('aria-expanded',o);document.body.classList.toggle('adjon',o);$('adjBtn').textContent='細部調整 '+(o?'▾':'▸');if(typeof fitVF==='function')fitVF();};
+  $('adjReset').onclick=()=>{Object.keys(map).forEach(id=>{map[id](0);$(id).value=0;$(id+'Out').textContent='0';});setAdj();showReset();};
+})();
 /* measure the scene about once a second (in Oklab): feeds the recommendation and 追色 */
 function analyse(){
   if(!stream||!v.videoWidth||document.hidden)return;
@@ -1450,7 +1511,7 @@ function loop(){
     const pre=makePre(liveStats,pc,W,H);
     const t=performance.now(),img=pg.getImageData(0,0,W,H);
     // no grain in the live view: at preview size each grain dot is blown up several times and flickers like noise
-    applyLUT(img.data,W,H,0,W,H,lut,{...currentFX(),grain:0},++frame*7919,pre);pg.putImageData(img,0,0);
+    applyLUT(img.data,W,H,0,W,H,lut,{...currentFX(),grain:0},++frame*7919,pre);if(shpK)sharpenData(img.data,W,H,shpK);pg.putImageData(img,0,0);
     if(starK&&(frame%3===0||!starList))starList=starFind(pg,W,H,starK,false);    // look for lights every third frame
     camFX(pg,W,H,camActive(),camSeed,starK?starList:null,starK,glowK);
     pms=pms*.9+(performance.now()-t)*.1;
@@ -1488,6 +1549,12 @@ async function develop(c,srcStats){
       if(n%4===3)await new Promise(r=>setTimeout(r));
     }
   }finally{$('busy').hidden=true;}
+  if(shpK){   // sharpen in strips (one spare row each side) so a 16 MP photo stays inside memory
+    const R=Math.max(16,Math.floor(1048576/w));
+    for(let y=0;y<h;y+=R){const a=Math.max(0,y-1),b=Math.min(h,y+R+1),img=g.getImageData(0,a,w,b-a);sharpenData(img.data,w,b-a,shpK);
+      const keep=g.getImageData(0,y,w,Math.min(R,h-y)),off=(y-a)*w*4;keep.data.set(img.data.subarray(off,off+keep.data.length));g.putImageData(keep,0,y);
+      await new Promise(r=>setTimeout(r));}
+  }
   camFX(g,w,h,camActive(),camSeed,starK?starFind(g,w,h,starK,true):null,starK,glowK);
   return c;
 }
@@ -1517,7 +1584,7 @@ async function grabPhoto(){
 function finish(c){
   shots++;updHud();
   camSeed=(Math.random()*1e9)|0;   // the next shot gets a different light leak
-  $('rDbg').textContent=`v2026.11.30-46・照片 ${c.width}×${c.height}・相機 ${diag()}`;
+  $('rDbg').textContent=`v2026.12.06-48・照片 ${c.width}×${c.height}・相機 ${diag()}`;
   c.toBlob(b=>{lastBlob=b;if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(b);
     $('thumb').src=lastURL;$('thumb').hidden=false;$('thumbPh').hidden=true;openReview();},'image/jpeg',.97);
 }
